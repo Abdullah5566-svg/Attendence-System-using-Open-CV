@@ -1,5 +1,26 @@
-__pycache__/
+# passwords and logins
+secrets.toml
+.streamlit/secrets.toml
+accounts.json
+.env
+.env.*
+
+# students' faces and personal data
 dataset/
 model/
+attendance.csv
 visits.csv
-secrets.toml
+scan.log
+records_*.csv
+summary_*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Expo app
+node_modules/
+.expo/
+dist/

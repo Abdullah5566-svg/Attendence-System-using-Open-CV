@@ -19,6 +19,7 @@ from flask import (Flask, Response, jsonify, redirect, render_template_string,
                    request, session, url_for)
 
 import config as C
+import fingerprint
 from core import AttendanceLog, FaceDetector, FaceRecognizer, StudentRegistry
 
 # ------------------------------------------------------------------ setup
@@ -113,6 +114,8 @@ def track_visit():
             datetime.now().isoformat(timespec="seconds"), client_ip(),
             request.headers.get("User-Agent", "")[:120]])
 
+
+fingerprint.init(app, guard, registry, log)
 
 # ------------------------------------------------------------------ views
 SVG = ('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" '
@@ -315,7 +318,30 @@ MARK = """
   </div>
   {% else %}<p class="sub">No students enrolled.</p>{% endif %}
 </div>
+<div class="panel"><h2>Fingerprint attendance</h2>
+  <p class="sub" style="margin:0 0 12px">Use when face recognition fails. Check the student is present first.</p>
+  <div class="row">
+    <input id="fpId" placeholder="Student ID" style="max-width:320px">
+    <button id="fpEnable" class="btn primary">Enable fingerprint</button>
+  </div>
+  <h2 style="margin:22px 0 8px">Phone login (once per student)</h2>
+  <div class="row">
+    <input id="accId" placeholder="Student ID" style="max-width:160px">
+    <select id="accName" style="max-width:220px">{% for s in students %}<option>{{ s }}</option>{% endfor %}</select>
+    <input id="accPw" type="password" placeholder="Password (6+)" style="max-width:200px" autocomplete="new-password">
+    <button id="accSave" class="btn">Save login</button>
+  </div>
+  <div id="fpMsg" class="msg"></div>
+</div>
 <script>
+async function fp(url, data) {
+  const r = await post(url, data), e = $("#fpMsg");
+  e.textContent = r.ok ? r.message : r.error;
+  e.className = "msg " + (r.ok ? "good" : "bad"); e.style.display = "block";
+}
+$("#fpEnable").onclick = () => fp("/api/fingerprint/enable", {student_id: $("#fpId").value});
+$("#accSave").onclick = () => fp("/api/fingerprint/account",
+  {student_id: $("#accId").value, name: $("#accName").value, password: $("#accPw").value});
 async function refresh() {
   const r = await (await fetch("/api/scan/status")).json();
   $("#pill").className = "pill " + (r.running ? "ok" : "off");
@@ -752,4 +778,4 @@ def api_delete():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)
+    app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)

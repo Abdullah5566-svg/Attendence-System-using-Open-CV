@@ -31,3 +31,8 @@ VOTE_RATIO = 0.7
 DEFAULT_THRESHOLD = 70.0           # LBPH fallback (distance)
 ARCFACE_DEFAULT_THRESHOLD = 0.42   # ArcFace fallback (similarity)
 THRESHOLD_OVERRIDE = None          # force a value in the ACTIVE recognizer's scale
+
+# fingerprint attendance from the student's phone
+ACCOUNTS_PATH = BASE / "accounts.json"     # Student ID -> name, password hash
+HOTSPOT_SUBNET = "192.168.137.0/24"        # Windows Mobile Hotspot
+FINGERPRINT_WINDOW = 120                   # seconds the teacher's approval lasts
